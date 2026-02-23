@@ -1,129 +1,112 @@
-// 4484612
-// Besi Indiphile
-// CSC 211
+import java.io.*;
+import java.text.*;
 
-import java.util.Random;
+public class timeMethods {
 
-public class MCSComparison {
+    public static int N = 10000;
 
-    // ---------------- O(n^3) ----------------
-    public static long mcsOn3(int[] X) {
-        int n = X.length;
-        long count = 0;
-        int maxsofar = 0;
+    public static void main(String args[]) {
 
-        for (int low = 0; low < n; low++) {
-            for (int high = low; high < n; high++) {
-                int sum = 0;
-                for (int r = low; r < high; r++) {
-                    sum += X[r];
-                    count++;   // CORE OPERATION
-                    if (sum > maxsofar) {
-                        maxsofar = sum;
-                    }
-                }
-            }
+        DecimalFormat twoD  = new DecimalFormat("0.00");
+        DecimalFormat fourD = new DecimalFormat("0.0000");
+        DecimalFormat fiveD = new DecimalFormat("0.00000");
+
+        // Set up sorted array and target
+        int[] arr    = new int[N];
+        for (int i = 0; i < N; i++) arr[i] = i;
+        int target   = N / 2;
+
+        long   start, finish;
+        double runTime  = 0, runTime2 = 0, time;
+        int    n           = N;
+        int    repetition, repetitions = 30;
+
+        // ── Linear Search Timing ─────────────────────────────────────────
+        runTime  = 0;
+        runTime2 = 0;
+
+        for (repetition = 0; repetition < repetitions; repetition++) {
+            start = System.nanoTime();
+
+            linearsearch(arr, target, N);
+
+            finish = System.nanoTime();
+
+            time      = (double)(finish - start) / 1_000_000.0; // convert to ms
+            runTime  += time;
+            runTime2 += (time * time);
         }
-        return count;
+
+        double aveRuntimeLinear   = runTime / repetitions;
+        double stdDeviationLinear =
+                Math.sqrt((runTime2 - repetitions * aveRuntimeLinear * aveRuntimeLinear)
+                        / (repetitions - 1));
+
+        System.out.printf("\n\fLinear Search Statistics\n");
+        System.out.println("________________________________________________");
+        System.out.println("Total time        = " + twoD.format(runTime / 1000)        + " s.");
+        System.out.println("Total time\u00b2       = " + twoD.format(runTime2)               + " ms\u00b2");
+        System.out.println("Average time      = " + fiveD.format(aveRuntimeLinear / 1000)
+                + " s. \u00B1 "          + fourD.format(stdDeviationLinear)   + " ms.");
+        System.out.println("Standard deviation= " + fourD.format(stdDeviationLinear)   + " ms.");
+        System.out.println("n                 = " + n);
+        System.out.println("Average time/elem = " + fiveD.format(aveRuntimeLinear / n * 1000)
+                + " \u00B5s.");
+        System.out.println("Repetitions       = " + repetitions);
+        System.out.println("________________________________________________\n");
+
+        // ── Binary Search Timing ─────────────────────────────────────────
+        runTime  = 0;
+        runTime2 = 0;
+
+        for (repetition = 0; repetition < repetitions; repetition++) {
+            start = System.nanoTime();
+
+            binarysearch(arr, target, 0, N - 1);
+
+            finish = System.nanoTime();
+
+            time      = (double)(finish - start) / 1_000_000.0; // convert to ms
+            runTime  += time;
+            runTime2 += (time * time);
+        }
+
+        double aveRuntimeBinary   = runTime / repetitions;
+        double stdDeviationBinary =
+                Math.sqrt((runTime2 - repetitions * aveRuntimeBinary * aveRuntimeBinary)
+                        / (repetitions - 1));
+
+        System.out.printf("\fBinary Search Statistics\n");
+        System.out.println("________________________________________________");
+        System.out.println("Total time        = " + twoD.format(runTime / 1000)        + " s.");
+        System.out.println("Total time\u00b2       = " + twoD.format(runTime2)               + " ms\u00b2");
+        System.out.println("Average time      = " + fiveD.format(aveRuntimeBinary / 1000)
+                + " s. \u00B1 "          + fourD.format(stdDeviationBinary)   + " ms.");
+        System.out.println("Standard deviation= " + fourD.format(stdDeviationBinary)   + " ms.");
+        System.out.println("n                 = " + n);
+        System.out.println("Average time/elem = " + fiveD.format(aveRuntimeBinary / n * 1000)
+                + " \u00B5s.");
+        System.out.println("Repetitions       = " + repetitions);
+        System.out.println("________________________________________________\n");
     }
 
-    // ---------------- O(n^2) A ----------------
-    public static long mcsOn2A(int[] X) {
-        int n = X.length;
-        long count = 0;
-        int maxsofar = 0;
-
-        for (int low = 0; low < n; low++) {
-            int sum = 0;
-            for (int r = low; r < n; r++) {
-                sum += X[r];
-                count++;   // CORE OPERATION
-                if (sum > maxsofar) {
-                    maxsofar = sum;
-                }
-            }
-        }
-        return count;
-    }
-
-    // ---------------- O(n^2) B ----------------
-    public static long mcsOn2B(int[] X) {
-        int n = X.length;
-        long count = 0;
-
-        int[] sumTo = new int[n + 1];
-        sumTo[0] = 0;
-
+    // ── Linear Search ────────────────────────────────────────────────────
+    static int linearsearch(int[] arr, int target, int n) {
         for (int i = 0; i < n; i++) {
-            sumTo[i + 1] = sumTo[i] + X[i];
+            if (arr[i] == target) return i;
         }
-
-        int maxsofar = 0;
-
-        for (int low = 0; low < n; low++) {
-            for (int high = low; high < n; high++) {
-                int sum = sumTo[high + 1] - sumTo[low];
-                count++;  // CORE OPERATION
-                if (sum > maxsofar) {
-                    maxsofar = sum;
-                }
-            }
-        }
-        return count;
+        return -1;
     }
 
-    // ---------------- O(n) ----------------
-    public static long mcsOn(int[] X) {
-        int n = X.length;
-        long count = 0;
-
-        int maxSoFar = 0;
-        int maxToHere = 0;
-
-        for (int i = 0; i < n; i++) {
-            maxToHere = Math.max(maxToHere + X[i], 0);
-            maxSoFar = Math.max(maxSoFar, maxToHere);
-            count++;  // CORE OPERATION
+    // ── Binary Search ────────────────────────────────────────────────────
+    static int binarysearch(int[] arr, int target, int low, int high) {
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if      (arr[mid] == target) return mid;
+            else if (arr[mid] <  target) low  = mid + 1;
+            else                         high = mid - 1;
         }
-
-        return count;
+        return -1;
     }
 
-    // ---------------- ARRAY GENERATOR ----------------
-    public static int[] generateArray(int n) {
-        Random rand = new Random();
-        int[] X = new int[n];
-
-        for (int i = 0; i < n; i++) {
-            int value = rand.nextInt(n) + 1;
-            if (rand.nextBoolean()) {
-                value = -value;
-            }
-            X[i] = value;
-        }
-
-        return X;
-    }
-
-    // ---------------- MAIN ----------------
-    public static void main(String[] args) {
-
-        int[] sizes = {100, 1000, 10000, 100000, 1000000};
-
-        System.out.printf("%-10s %-15s %-15s %-15s %-15s\n",
-                "n", "O(n^3)", "O(n^2)A", "O(n^2)B", "O(n)");
-
-        for (int n : sizes) {
-
-            int[] X = generateArray(n);
-
-            long c3 = (n <= 10000) ? mcsOn3(X) : 0; // avoid freezing
-            long c2A = mcsOn2A(X);
-            long c2B = mcsOn2B(X);
-            long c1 = mcsOn(X);
-
-            System.out.printf("%-10d %-15d %-15d %-15d %-15d\n",
-                    n, c3, c2A, c2B, c1);
-        }
-    }
 }
